@@ -91,7 +91,7 @@ export default function BrotherCuts() {
   // Defaults to 'qualified' so the board doesn't load/render rushees who
   // haven't met event minimums (1 casual, 1 professional, 1 of either —
   // policy.eligibility) unless someone deliberately picks another sort.
-  const [sortBy, setSortBy] = useState<'name' | 'rating' | 'submitted' | 'minimum' | 'events' | 'qualified'>('qualified')
+  const [sortBy, setSortBy] = useState<'name' | 'rating' | 'submitted' | 'minimum' | 'events' | 'qualified' | 'inviteOnly'>('qualified')
   const [showFilters, setShowFilters] = useState(false)
   const [policy, setPolicy] = useState<Policy>(POLICY_DEFAULTS)
 
@@ -422,6 +422,7 @@ export default function BrotherCuts() {
       return evaluateEligibility({ casual: r.casualEvents, professional: r.professionalEvents, total }, policy).minimumsMet
     }
     if (sortBy === 'events') return r.casualEvents + r.professionalEvents >= 1
+    if (sortBy === 'inviteOnly') return r.inviteOnly === true
     return true
   })
 
@@ -570,7 +571,7 @@ export default function BrotherCuts() {
                     <label className="block text-sm font-semibold text-ink-muted mb-2">Sort by:</label>
                     <select
                       value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as 'name' | 'rating' | 'submitted' | 'minimum' | 'events' | 'qualified')}
+                      onChange={(e) => setSortBy(e.target.value as 'name' | 'rating' | 'submitted' | 'minimum' | 'events' | 'qualified' | 'inviteOnly')}
                       className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-ink focus:ring-2 focus:ring-ink focus:border-transparent"
                     >
                       <option value="qualified">Qualified Only (A-Z) — default</option>
@@ -579,6 +580,7 @@ export default function BrotherCuts() {
                       <option value="submitted">Application Submitted (A-Z)</option>
                       <option value="minimum">Met Minimum (# of Evals)</option>
                       <option value="events"># of Events Attended (A-Z)</option>
+                      <option value="inviteOnly">Invite Only Qualified (A-Z)</option>
                     </select>
                   </div>
                 </div>
