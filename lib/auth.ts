@@ -13,7 +13,7 @@ export interface UserProfile {
 
 /**
  * Sign up a new user. Account + profile creation happens server-side
- * (see app/api/auth/signup/route.ts) using the service role, so there's
+ * (see app/api/auth/signup/route.ts) using the secret key, so there's
  * no client-session/RLS timing race — calling supabase.auth.signUp()
  * here and immediately inserting the profile row from the browser used
  * to lose that race intermittently and leave orphaned auth users.

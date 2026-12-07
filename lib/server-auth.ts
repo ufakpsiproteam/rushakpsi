@@ -48,9 +48,9 @@ let cachedServiceClient: SupabaseClient | null = null
 export function getServiceClient(): SupabaseClient {
   if (!cachedServiceClient) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+    const key = process.env.SUPABASE_SECRET_KEY
     if (!url || !key) {
-      throw new Error('Supabase service role credentials are not configured')
+      throw new Error('Supabase secret key is not configured (SUPABASE_SECRET_KEY)')
     }
     cachedServiceClient = createClient(url, key, {
       auth: { autoRefreshToken: false, persistSession: false },
@@ -248,7 +248,7 @@ export async function assertTargetIsBrother(brotherId: string): Promise<AuthFail
 
 /**
  * PRD §7.6 / S8 — append-only audit record for privileged mutations.
- * Written with the service role so a failed audit write can never be the
+ * Written with the secret key so a failed audit write can never be the
  * reason a legitimate action succeeds silently; errors are logged and
  * swallowed so auditing never blocks the operation itself.
  */

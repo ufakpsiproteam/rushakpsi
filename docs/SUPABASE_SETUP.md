@@ -150,6 +150,6 @@ console.log('Supabase connected:', !error)
 ## 🚨 Important Notes
 
 - Never commit `.env.local` to git (it's already in .gitignore)
-- The anon key is safe to use in client-side code
-- RLS policies enforce security even if someone has the anon key
-- For sensitive admin operations, consider using a service role key (server-side only)
+- The publishable key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) is safe to use in client-side code
+- RLS policies enforce security even if someone has the publishable key
+- For sensitive admin operations, use the secret key (`SUPABASE_SECRET_KEY`, server-side only)

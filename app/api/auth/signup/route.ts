@@ -14,7 +14,7 @@ import { POLICY_DEFAULTS, validatePassword } from '@/lib/policy'
  * `basic` access, matching what the actual signup page has always sent.
  *
  * Account and profile creation happen together here, server-side, with
- * the service role — the same pattern as /api/invites/accept. Doing
+ * the secret key — the same pattern as /api/invites/accept. Doing
  * this from the browser (auth.signUp() immediately followed by a client
  * insert relying on RLS) raced the client's session propagation: the
  * insert sometimes ran before the fresh session was attached to the
