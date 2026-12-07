@@ -29,6 +29,10 @@ yarn-error.log*
 .env*.local
 .env
 
+# semester data backups (personal data, never commit)
+/backups/
+fall2026-data.sql
+
 # vercel
 .vercel
 

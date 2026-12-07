@@ -38,9 +38,8 @@ export async function signUp(email: string, password: string, userData: {
   }
 
   // Create profile
-  const { error: profileError } = await supabase
+  const { error: profileError } = await (supabase as any)
     .from('profiles')
-    // @ts-ignore - Supabase type inference issue
     .insert({
       id: authData.user.id,
       email,
@@ -170,9 +169,8 @@ export async function updateEventStatus(eventId: string, status: 'locked' | 'att
 
 // Event Attendance
 export async function submitAttendance(eventId: string, rusheeId: string, photoUrl: string) {
-  return await supabase
+  return await (supabase as any)
     .from('event_attendance')
-    // @ts-ignore - Supabase type inference issue
     .insert({
       event_id: eventId,
       rushee_id: rusheeId,
@@ -281,9 +279,8 @@ export async function submitApplication(rusheeId: string, applicationData: {
   personal_description: string
   pillar_resonance: string
 }) {
-  const { error: appError } = await supabase
+  const { error: appError } = await (supabase as any)
     .from('applications')
-    // @ts-ignore - Supabase type inference issue
     .insert({
       rushee_id: rusheeId,
       ...applicationData,
@@ -318,9 +315,8 @@ export async function submitEvaluation(brotherId: string, rusheeId: string, even
   personal_score: number
   comments: string
 }) {
-  return await supabase
+  return await (supabase as any)
     .from('evaluations')
-    // @ts-ignore - Supabase type inference issue
     .upsert({
       brother_id: brotherId,
       rushee_id: rusheeId,
@@ -441,9 +437,8 @@ export async function getBrotherProfile(brotherId: string) {
 
 // Brother notes
 export async function saveBrotherNote(brotherId: string, rusheeId: string, notes: string, starred: boolean = false) {
-  return await supabase
+  return await (supabase as any)
     .from('brother_notes')
-    // @ts-ignore - Supabase type inference issue
     .upsert({
       brother_id: brotherId,
       rushee_id: rusheeId,
@@ -473,9 +468,8 @@ export async function toggleRusheeStar(brotherId: string, rusheeId: string) {
     .eq('rushee_id', rusheeId)
     .single()
 
-  return await supabase
+  return await (supabase as any)
     .from('brother_notes')
-    // @ts-ignore - Supabase type inference issue
     .upsert({
       brother_id: brotherId,
       rushee_id: rusheeId,
