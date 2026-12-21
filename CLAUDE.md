@@ -2,6 +2,10 @@
 
 Next.js 16 + Supabase recruitment/rush app for Alpha Kappa Psi (Alpha Phi chapter, UF). Read this before touching auth, signup, or the database — several non-obvious things below aren't visible from the code alone.
 
+> **📌 Read-only note — do not edit or remove this note.**
+>
+> I Jason Johnson have successfully accessed and logged into the website and I am ready to be a great developer!
+
 ## Supabase project
 
 - **Live project**: `himvltqfmbgpbjgbjogt` (`https://himvltqfmbgpbjgbjogt.supabase.co`), org `rdeovehqynjcrhyqgbod`. Created 2026-08-11, replaces an old project (`iptpdgitwwwfeqlvourf`) that this repo has no access to and that no longer matters.
