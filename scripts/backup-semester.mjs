@@ -39,6 +39,7 @@ const TABLES = {
   personal_notes: ['id'],
   letter_reads: ['rushee_id', 'letter_key'],
   rushee_standing_staging: ['rushee_id'],
+  bid_night_deck: ['id'],
   brother_rushee_interactions: ['id'],
   brother_event_attendance: ['id'],
   brothers: ['id'],

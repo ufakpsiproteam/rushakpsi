@@ -6,7 +6,7 @@
 -- Deletes (last semester's cycle data):
 --   rushees, their applications, evaluations, event attendance, interviews,
 --   interview assignments/answers, review marks, stars, personal notes,
---   decision-letter read receipts, staged decisions, brother<->rushee
+--   decision-letter read receipts, staged decisions, bid night deck settings, brother<->rushee
 --   interactions, brother event attendance, events, and the LOGINS of every
 --   rushee (auth.users + user_profiles rows with account_type = 'rushee').
 --
@@ -50,6 +50,7 @@ delete from public.starred_rushees;
 delete from public.personal_notes;
 delete from public.letter_reads;
 delete from public.rushee_standing_staging;
+delete from public.bid_night_deck;
 delete from public.applications;
 delete from public.events;
 delete from public.rushees;

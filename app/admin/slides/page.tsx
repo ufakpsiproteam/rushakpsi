@@ -7,10 +7,27 @@ import TypewriterText from '@/components/TypewriterText'
 import { isRejected } from '@/lib/policy'
 import { resolvePhotoUrl } from '@/lib/resolvePhotoUrl'
 import RusheePhoto from '@/components/RusheePhoto'
-import BidNightPresentation from '@/components/admin/BidNightPresentation'
-import { loadSampleComments, samplePresentationRushees } from '@/lib/samplePresentation'
+import BidNightPresentation, { type PresentationRushee } from '@/components/admin/BidNightPresentation'
+import BidNightDeckEditor from '@/components/admin/BidNightDeckEditor'
+import {
+  EMPTY_DECK,
+  loadDeck,
+  saveDeckSettings,
+  saveDecision,
+  visibleSlides,
+  type Decision,
+  type DeckComment,
+  type DeckSettings,
+  type DeckState,
+} from '@/lib/bidNightDeck'
+import { SAMPLE_DECK, loadSampleComments, samplePresentationRushees } from '@/lib/samplePresentation'
 
 const IS_DEV = process.env.NODE_ENV === 'development'
+
+// Chosen here, not at each use, so the made-up data is dropped from production builds.
+const SAMPLE = IS_DEV
+  ? { rushees: samplePresentationRushees, deck: SAMPLE_DECK, loadComments: loadSampleComments }
+  : { rushees: [], deck: EMPTY_DECK, loadComments: async () => [] }
 
 interface RusheeData {
   id: string
@@ -23,6 +40,7 @@ interface RusheeData {
   professionalEvents: number
   interactions: number
   evaluations: number
+  scoredBy: number
   avgScore: number
   professionalAvg: number
   personalAvg: number
@@ -83,11 +101,38 @@ export default function RusheeSlidesPresentation() {
   const [showTypewriter, setShowTypewriter] = useState(false)
   const [showSummaryMenu, setShowSummaryMenu] = useState(false)
   const [presenting, setPresenting] = useState<false | 'live' | 'sample'>(false)
+  const [editingDeck, setEditingDeck] = useState<false | 'live' | 'sample'>(false)
+  // null until loaded; stays null if loading fails.
+  const [liveDeck, setLiveDeck] = useState<DeckState | null>(null)
+  const [sampleDeck, setSampleDeck] = useState<DeckState>(SAMPLE.deck)
 
   // Bids are only possible after a published Invite Only (Y), so only
   // those rushees are presented. This page itself still lists everyone
   // who hasn't been rejected.
-  const presentationRushees = useMemo(() => rushees.filter((r) => r.inviteOnly === true), [rushees])
+  const presentationRushees = useMemo<PresentationRushee[]>(
+    () =>
+      rushees
+        .filter((r) => r.inviteOnly === true)
+        .map((r) => ({
+          ...r,
+          whyInterested: r.application?.whyInterested || null,
+          bidPublished: r.bidStatus === true,
+        })),
+    [rushees]
+  )
+
+  const mode = presenting || editingDeck
+  const deckRushees = mode === 'sample' ? SAMPLE.rushees : presentationRushees
+  const deck = mode === 'sample' ? sampleDeck : liveDeck ?? EMPTY_DECK
+  const deckSlides = useMemo(() => visibleSlides(deckRushees, deck.settings), [deckRushees, deck.settings])
+
+  const isAdmin = profile?.access_level === 'admin'
+  useEffect(() => {
+    if (!isAdmin) return
+    loadDeck()
+      .then(setLiveDeck)
+      .catch((error) => console.error('Error loading bid night deck:', error))
+  }, [isAdmin])
 
   useEffect(() => {
     fetchRusheesData()
@@ -96,7 +141,7 @@ export default function RusheeSlidesPresentation() {
   // Keyboard navigation
   useEffect(() => {
     // The presentation has its own keyboard controls.
-    if (presenting) return
+    if (presenting || editingDeck) return
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'ArrowLeft') {
@@ -116,7 +161,7 @@ export default function RusheeSlidesPresentation() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [currentIndex, rushees.length, showSearch, presenting])
+  }, [currentIndex, rushees.length, showSearch, presenting, editingDeck])
 
   // Load evaluations when rushee changes
   useEffect(() => {
@@ -219,6 +264,10 @@ export default function RusheeSlidesPresentation() {
 
         const application: any = applicationsData?.find((a: any) => a.rushee_id === rushee.id)
 
+        const scoredBy = rusheeEvals.filter(
+          (e: any) => e.professional_score > 0 || e.personal_score > 0
+        ).length
+
         return {
           id: rushee.id,
           name: rushee.name || 'Unknown',
@@ -230,6 +279,7 @@ export default function RusheeSlidesPresentation() {
           professionalEvents,
           interactions: evaluationCount,
           evaluations: evaluationCount,
+          scoredBy,
           avgScore: Number(avgOverall.toFixed(1)),
           professionalAvg: Number(avgProfessional.toFixed(1)),
           personalAvg: Number(avgPersonal.toFixed(1)),
@@ -300,33 +350,69 @@ export default function RusheeSlidesPresentation() {
     }
   }
 
-  const loadComments = useCallback(async (rusheeId: string): Promise<string[]> => {
+  const loadComments = useCallback(async (rusheeId: string): Promise<DeckComment[]> => {
     const { data, error } = await supabase
       .from('evaluations')
-      .select('comments')
+      .select('id, comments')
       .eq('rushee_id', rusheeId)
       .order('created_at', { ascending: false })
 
     if (error) throw error
-    return (data || []).map((e: any) => (e.comments || '').trim()).filter(Boolean)
+    return (data || [])
+      .map((e: any) => ({ id: e.id, text: (e.comments || '').trim() }))
+      .filter((c) => c.text)
   }, [])
 
-  function startPresentation(mode: 'live' | 'sample') {
-    if (mode === 'live' && presentationRushees.length === 0) {
-      alert('No rushees to present yet. Slides include only rushees whose Invite Only decision has been published as Yes.')
+  function startPresentation(target: 'live' | 'sample') {
+    if (target === 'live') {
+      if (!liveDeck) {
+        alert('Your saved deck settings have not loaded, so hidden comments could show. Refresh the page and try again.')
+        return
+      }
+      if (presentationRushees.length === 0) {
+        alert('No rushees to present yet. Slides include only rushees whose Invite Only decision has been published as Yes.')
+        return
+      }
+    }
+    const state = target === 'sample' ? sampleDeck : liveDeck!
+    const people = target === 'sample' ? SAMPLE.rushees : presentationRushees
+    if (visibleSlides(people, state.settings).length === 0) {
+      alert('Every slide is hidden. Open Edit deck to show some.')
       return
     }
-    setPresenting(mode)
+    setPresenting(target)
     // Still works in a normal window if the browser refuses full screen.
     document.documentElement.requestFullscreen?.().catch(() => {})
   }
 
-  const endPresentation = useCallback((lastRusheeId: string | null) => {
+  const endPresentation = useCallback((lastSlideId: string) => {
     setPresenting(false)
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
-    const index = rushees.findIndex((r) => r.id === lastRusheeId)
+    const index = rushees.findIndex((r) => r.id === lastSlideId)
     if (index !== -1) setCurrentIndex(index)
   }, [rushees])
+
+  async function handleDecide(rusheeId: string, decision: Decision | null) {
+    if (presenting === 'live') await saveDecision(rusheeId, decision, deck.decisions)
+    const update = (state: DeckState): DeckState => {
+      const decisions = { ...state.decisions }
+      if (decision) decisions[rusheeId] = decision
+      else delete decisions[rusheeId]
+      return { ...state, decisions }
+    }
+    if (presenting === 'sample') setSampleDeck(update)
+    else setLiveDeck((state) => state && update(state))
+  }
+
+  async function handleSaveDeck(settings: DeckSettings) {
+    if (editingDeck === 'live') {
+      await saveDeckSettings(settings)
+      setLiveDeck((state) => state && { ...state, settings })
+    } else {
+      setSampleDeck((state) => ({ ...state, settings }))
+    }
+    setEditingDeck(false)
+  }
 
   async function loadAttendancePhotos(rusheeId: string) {
     setLoadingPhotos(true)
@@ -603,21 +689,49 @@ export default function RusheeSlidesPresentation() {
     }
   }
 
-  if (IS_DEV && presenting === 'sample') {
+  // The slide the regular deck was on, unless it was still on its first one:
+  // then start from the top, so opening custom slides aren't skipped.
+  function presentationStart() {
+    if (presenting === 'sample' || currentIndex === 0) return 0
+    return Math.max(0, deckSlides.findIndex((s) => s.id === rushees[currentIndex]?.id))
+  }
+
+  if (presenting) {
     return (
       <BidNightPresentation
-        rushees={samplePresentationRushees}
-        loadComments={loadSampleComments}
+        slides={deckSlides}
+        initialIndex={presentationStart()}
+        hiddenCommentIds={deck.settings.hiddenCommentIds}
+        decisions={deck.decisions}
+        onDecide={handleDecide}
+        loadComments={presenting === 'sample' ? SAMPLE.loadComments : loadComments}
         onExit={endPresentation}
+      />
+    )
+  }
+
+  if (editingDeck) {
+    return (
+      <BidNightDeckEditor
+        rushees={deckRushees}
+        settings={deck.settings}
+        loadComments={editingDeck === 'sample' ? SAMPLE.loadComments : loadComments}
+        onSave={handleSaveDeck}
+        onCancel={() => setEditingDeck(false)}
       />
     )
   }
 
   // Local development only: rehearse with made-up rushees and comments.
   const sampleButton = IS_DEV && (
-    <button onClick={() => startPresentation('sample')} className="btn btn-secondary">
-      Present sample
-    </button>
+    <>
+      <button onClick={() => startPresentation('sample')} className="btn btn-secondary">
+        Present sample
+      </button>
+      <button onClick={() => setEditingDeck('sample')} className="btn btn-secondary">
+        Edit sample
+      </button>
+    </>
   )
 
   if (loading) {
@@ -647,17 +761,6 @@ export default function RusheeSlidesPresentation() {
   }
 
   const currentRushee = rushees[currentIndex]
-
-  if (presenting === 'live') {
-    return (
-      <BidNightPresentation
-        rushees={presentationRushees}
-        initialIndex={Math.max(0, presentationRushees.findIndex((r) => r.id === currentRushee.id))}
-        loadComments={loadComments}
-        onExit={endPresentation}
-      />
-    )
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-surface-alt to-surface-sunken">
@@ -700,10 +803,19 @@ export default function RusheeSlidesPresentation() {
           </div>
 
           <div className="flex items-center gap-3">
-            {profile?.access_level === 'admin' && (
-              <button onClick={() => startPresentation('live')} className="btn btn-primary">
-                Present
-              </button>
+            {isAdmin && (
+              <>
+                <button onClick={() => startPresentation('live')} className="btn btn-primary">
+                  Present
+                </button>
+                <button
+                  onClick={() => setEditingDeck('live')}
+                  disabled={!liveDeck}
+                  className="btn btn-secondary"
+                >
+                  Edit deck
+                </button>
+              </>
             )}
             {sampleButton}
             <button
@@ -724,9 +836,6 @@ export default function RusheeSlidesPresentation() {
               </svg>
               <span className="text-sm font-semibold">Search (⌘F)</span>
             </button>
-            <div className="text-xs text-ink-subtle">
-              Use ← → arrow keys to navigate
-            </div>
           </div>
         </div>
       </div>
