@@ -131,6 +131,8 @@ export default function RusheeDashboard() {
                 applicationComplete={rusheeData.applicationComplete}
                 inviteOnly={rusheeData.inviteOnly}
                 bidStatus={rusheeData.bidStatus}
+                rusheeName={rusheeData.name}
+                showNextSteps
               />
             </div>
           </section>

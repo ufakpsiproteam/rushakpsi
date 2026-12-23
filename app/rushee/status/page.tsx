@@ -205,7 +205,7 @@ export default function RusheeStatus() {
                 <h3 className="font-semibold text-ink mb-3">What to Expect</h3>
                 <div className="space-y-2 text-left text-ink-muted text-sm">
                   <p>• Decision updates will be posted here as formal letters</p>
-                  <p>• You will receive notifications when decisions are made</p>
+                  <p>• You will be notified via the GroupMe when decisions are released.</p>
                   <p>• There are two decision phases: Invite-Only and Final Bid</p>
                   <p>• Check this page regularly for updates</p>
                 </div>
@@ -220,9 +220,6 @@ export default function RusheeStatus() {
           <div className="space-y-2 text-ink-muted text-sm">
             <p>
               • Decision letters will appear above when they are available
-            </p>
-            <p>
-              • You will also receive email notifications for all decisions
             </p>
             <p>
               • If you have any questions, reach out to your point of contact

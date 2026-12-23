@@ -192,14 +192,14 @@ window.COPY={
   /* nav */
   brandAria:"Alpha Kappa Psi, Alpha Phi chapter",   // screen-reader label for the logo
   chapterShort:"University of Florida",                         // small text next to the logo (hidden on phones)
-  navSignup:"Sign up",
+  navSignin:"Sign in",                              // top-bar button, goes to the sign-in page
 
   /* social + contact links: used in the nav bar, the footer and the call-to-action buttons. */
   links:{
     instagram:{label:"Instagram", href:"https://www.instagram.com/ufakpsi/"},
-    linkedin: {label:"LinkedIn",  href:"https://www.linkedin.com/company/uf-alpha-kappa-psi-alpha-phi-chapter/posts/?feedView=all"},
+    linkedin: {label:"LinkedIn",  href:"https://www.linkedin.com/company/uf-alpha-kappa-psi-alpha-phi-chapter/home/"},
     email:    {label:"Email",     href:"mailto:vpofalumexternal.alphaphi@gmail.com"},
-    groupme:  {label:"GroupMe",   href:"https://groupme.com/join_group/116593082/z1Vs4Ej3"}
+    groupme:  {label:"GroupMe",   href:"https://groupme.com/join_group/119071304/lbALN5M0"}
   },
 
   /* the curved ribbon right after the hero (a "Text Loop"). It links to the GroupMe. */
@@ -517,9 +517,9 @@ html.tt-hover,html.tt-hover main,html.tt-hover section,html.tt-hover .inner{curs
 .brand{font-family:var(--greek);font-size:24px;letter-spacing:.04em;text-decoration:none;line-height:1}
 .brand span{font-family:var(--display);font-style:italic;font-size:16px;letter-spacing:0;margin-left:10px;opacity:.85}
 .links{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:var(--pill,rgba(var(--teal-rgb),.5));transition:background .5s}
-.links button{font:500 14px/1 var(--body);color:inherit;background:none;border:0;padding:10px 14px;border-radius:999px;cursor:pointer}
+.links button,.links a.go{font:500 14px/1 var(--body);color:inherit;background:none;border:0;padding:10px 14px;border-radius:999px;cursor:pointer}
 @media (hover:hover){.links button:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}}
-.links button.go{background:var(--orange);color:var(--teal);font-weight:600}
+.links a.go{display:inline-flex;align-items:center;text-decoration:none;background:var(--orange);color:var(--teal);font-weight:600}
 button:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
 /* ---------- sections ---------- */
@@ -618,7 +618,7 @@ h1 .psi{-webkit-text-fill-color:var(--orange);color:var(--orange)}
   body{font-size:17px}
   .brand span{display:none}
   .links{gap:2px}
-  .links button{padding:0 12px;font-size:14px;min-height:38px}
+  .links button,.links a.go{padding:0 12px;font-size:14px;min-height:38px}
   .links a.ic{width:38px;height:38px}
   .nav{padding-top:max(12px,env(safe-area-inset-top))}
   /* shorter scroll runs: less thumb travel between scenes */
@@ -701,8 +701,6 @@ h1 .psi{-webkit-text-fill-color:var(--orange);color:var(--orange)}
   .sf-legal{font-size:10px;margin-top:12px}
 }
 
-@media (max-width:339px){.links .go{display:none}}
-
 /* short screens (landscape phones, small laptop windows): scale the hero title with the screen height and tighten spacing
    so each scene fits; anything still too tall is shrunk by fitScenes() in the script */
 @media (max-height:620px){
@@ -734,7 +732,7 @@ h1 .psi{-webkit-text-fill-color:var(--orange);color:var(--orange)}
   .q[aria-pressed="true"]{transform:translateY(-14px)}
 } /* very small phones: the hero and footer already carry Sign up */
 
-/* ---------- React Bits ports: Scroll Float, Text Loop, Star Border ---------- */
+/* ---------- React Bits ports: Scroll Float, Text Loop ---------- */
 /* own layer: the letters move every scrolling frame, so only the heading repaints, not the whole page */
 .sfloat{overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em;will-change:transform}
 .sf-word{display:inline-block;white-space:nowrap}
@@ -745,9 +743,6 @@ h1 .psi{-webkit-text-fill-color:var(--orange);color:var(--orange)}
 .text-loop-svg.tl-layer{position:absolute;top:0;pointer-events:none}
 .tl-text{font-family:var(--body);user-select:none}
 .tl-measure{visibility:hidden;pointer-events:none;font-family:var(--body)}
-.cta,.links .go{position:relative;isolation:isolate}
-.sb-cv{position:absolute;left:-48px;top:-48px;pointer-events:none;z-index:3}
-html.lite .sb-cv{display:none}
 
 /* lite mode (auto when scrolling is slow): drop the costly extras, keep the record + layout */
 html.lite .sheen,html.lite .grain,html.lite .bloom,html.lite .halo,html.lite #dust{display:none}
@@ -924,7 +919,7 @@ html.lean .desk{transform:none!important}
     <a class="ic" target="_blank" rel="noopener" data-copy-attr="href:links.linkedin.href,aria-label:links.linkedin.label,title:links.linkedin.label"><svg class="i" aria-hidden="true"><use href="#i-in"/></svg></a>
     <a class="ic" data-copy-attr="href:links.email.href,aria-label:links.email.label,title:links.email.label"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></a>
     <a class="ic" target="_blank" rel="noopener" data-copy-attr="href:links.groupme.href,aria-label:links.groupme.label,title:links.groupme.label"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></a>
-    <button type="button" class="go" data-go="7" data-copy="navSignup"></button>
+    <a class="go" href="/auth/signin" data-copy="navSignin"></a>
   </nav>
 </header>
 
@@ -1560,7 +1555,6 @@ html.lean .desk{transform:none!important}
      React Bits components, ported to plain JS (no React / GSAP needed):
        - Scroll Float  (headings float up letter by letter as you scroll to them)
        - Text Loop     (curved ribbon marquee; the "Join the GroupMe" band)
-       - Star Border   (a light that circles the buttons)
      ====================================================================== */
 
   /* ---- Scroll Float: split headings into letters, then drive them from each section's scroll progress ---- */
@@ -1675,84 +1669,6 @@ html.lean .desk{transform:none!important}
     if('IntersectionObserver' in window){new IntersectionObserver(function(en){visible=en[0].isIntersecting;go()}).observe(band)}else{visible=true;go()}
   })();
 
-  /* ---- Star Border: a light that circles each button (canvas, one per button, only drawn while on screen) ---- */
-  (function(){
-    if(reduce)return;
-    var B=48,TH=2,DURATION=3.2,TRAIL=.28,GLOW=.6,TAU=Math.PI*2;
-    function cl(v,a,b){return Math.min(b,Math.max(a,v))}
-    function wrapv(v,l){return ((v%l)+l)%l}
-    function outline(w,h,r){
-      r=Math.max(0,Math.min(r,w/2,h/2));var arc=Math.PI*r/2,ax=Math.max(0,w-2*r),dn=Math.max(0,h-2*r);
-      var seg=[{l:ax,x:r,y:0,dx:1,dy:0,a:null},{l:arc,x:w-r,y:r,a:-Math.PI/2},{l:dn,x:w,y:r,dx:0,dy:1,a:null},{l:arc,x:w-r,y:h-r,a:0},
-               {l:ax,x:w-r,y:h,dx:-1,dy:0,a:null},{l:arc,x:r,y:h-r,a:Math.PI/2},{l:dn,x:0,y:h-r,dx:0,dy:-1,a:null},{l:arc,x:r,y:r,a:Math.PI}];
-      var tot=0;seg.forEach(function(s){tot+=s.l});return {r:r,seg:seg,total:Math.max(1,tot)}
-    }
-    function pointAt(sh,dist,pt){
-      var s=wrapv(dist,sh.total);
-      for(var i=0;i<sh.seg.length;i++){var g=sh.seg[i];
-        if(g.l>0&&s<=g.l){
-          if(g.a===null){pt.x=g.x+g.dx*s;pt.y=g.y+g.dy*s}
-          else{var an=g.a+s/sh.r;pt.x=g.x+Math.cos(an)*sh.r;pt.y=g.y+Math.sin(an)*sh.r}
-          return pt}
-        s-=g.l}
-      return pt
-    }
-    var dpr=Math.min(window.devicePixelRatio||1,2),pt={x:0,y:0};
-    var items=[].slice.call(document.querySelectorAll('.cta,.links .go')).map(function(el){
-      var cv=document.createElement('canvas');cv.className='sb-cv';cv.setAttribute('aria-hidden','true');el.appendChild(cv);
-      var st={el:el,cv:cv,ctx:cv.getContext('2d'),w:0,h:0,phase:Math.random()*300,hover:0,hoverT:0,flash:0,vis:false,rgb:''};
-      el.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch')st.hoverT=1});
-      el.addEventListener('pointerleave',function(){st.hoverT=0});
-      el.addEventListener('pointerdown',function(){st.flash=1});
-      return st;
-    });
-    function size(st){
-      var w=st.el.offsetWidth,h=st.el.offsetHeight;if(w===st.w&&h===st.h&&st.rgb)return;
-      st.w=w;st.h=h;st.cv.width=Math.round((w+B*2)*dpr);st.cv.height=Math.round((h+B*2)*dpr);
-      st.cv.style.width=(w+B*2)+'px';st.cv.style.height=(h+B*2)+'px';
-      /* cream light on dark/blue scenes, dark light on the cream scene */
-      st.rgb=getComputedStyle(root).getPropertyValue(st.el.closest('.on-stone')?'--teal-rgb':'--stone-rgb').trim()||'255,255,255';
-    }
-    function rgba(a){return 'rgba('+st_rgb+','+cl(a,0,1).toFixed(3)+')'}
-    var st_rgb='';
-    function draw(st,dt){
-      if(!st.rgb)size(st);if(st.w<2||st.h<2)return;st_rgb=st.rgb;
-      var ctx=st.ctx,sh=outline(st.w-TH,st.h-TH,st.h/2-TH/2),total=sh.total;
-      ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,st.cv.width,st.cv.height);
-      ctx.setTransform(dpr,0,0,dpr,(B+TH/2)*dpr,(B+TH/2)*dpr);ctx.lineCap='round';
-      st.phase+=dt*total/DURATION*(1+st.hover*1.8);
-      var boost=st.hover*.5+st.flash,length=Math.min(total*TRAIL*(1+st.hover*.4),total*.6),steps=cl(Math.ceil(length/2),2,90);
-      if(st.flash>.01){ctx.lineWidth=TH+2*GLOW;ctx.strokeStyle=rgba(st.flash*.35);ctx.beginPath();
-        if(ctx.roundRect)ctx.roundRect(0,0,st.w-TH,st.h-TH,sh.r);ctx.stroke()}
-      pointAt(sh,st.phase,pt);var px=pt.x,py=pt.y,hx=px,hy=py;
-      for(var i=1;i<=steps;i++){
-        pointAt(sh,st.phase-length*(i/steps),pt);
-        var u=1-(i-.5)/steps,fade=u*u*(1+boost*.5);
-        ctx.lineWidth=2+6*GLOW;ctx.strokeStyle=rgba(fade*.2*GLOW);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(pt.x,pt.y);ctx.stroke();
-        ctx.lineWidth=TH;ctx.strokeStyle=rgba(fade);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(pt.x,pt.y);ctx.stroke();
-        px=pt.x;py=pt.y;
-      }
-      var reach=12+40*GLOW,g=ctx.createRadialGradient(hx,hy,0,hx,hy,reach),str=.4*GLOW*(1+boost);
-      g.addColorStop(0,rgba(str));g.addColorStop(.2,rgba(str*.4));g.addColorStop(.5,rgba(str*.1));g.addColorStop(1,rgba(0));
-      ctx.fillStyle=g;ctx.fillRect(hx-reach,hy-reach,reach*2,reach*2);
-    }
-    var running=false,last=0;
-    function loop(now){
-      var dt=Math.min(.05,(now-last)/1000);last=now;var any=false;
-      items.forEach(function(st){if(!st.vis)return;any=true;st.hover+=(st.hoverT-st.hover)*.12;st.flash*=.92;draw(st,dt)});
-      if(any&&!lite)requestAnimationFrame(loop);else running=false;
-    }
-    function wake(){if(running||lite)return;running=true;last=performance.now();requestAnimationFrame(loop)}
-    if('IntersectionObserver' in window){
-      var io=new IntersectionObserver(function(en){en.forEach(function(e){for(var i=0;i<items.length;i++)if(items[i].el===e.target)items[i].vis=e.isIntersecting});wake()});
-      items.forEach(function(st){io.observe(st.el)});
-    }else{items.forEach(function(st){st.vis=true});wake()}
-    /* re-measure the buttons when the layout can have changed (resize, fonts arriving, short-screen shrink) */
-    var remeasure=function(){items.forEach(function(st){st.rgb='';st.w=0})};
-    window.addEventListener('resize',remeasure);document.addEventListener('scenes:measured',remeasure);
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(remeasure);
-  })();
-
   measure();
   /* phone URL bar sliding in/out only changes height: ignore it, otherwise every slide re-measures and the page jumps */
   window.addEventListener('resize',function(){
@@ -1779,7 +1695,6 @@ html.lean .desk{transform:none!important}
 #pf button[disabled]{opacity:.5;cursor:default}
 #pf pre{margin:8px 0 0;white-space:pre-wrap;font:inherit}
 html.pf-ribbon .loop-band{visibility:hidden}
-html.pf-lights .sb-cv{display:none}
 html.pf-dust #dust{display:none}
 html.pf-overlays .sheen,html.pf-overlays .grain,html.pf-overlays .bloom,html.pf-overlays .vign,html.pf-overlays .halo,html.pf-overlays .spot{display:none}
 html.pf-filters :not(#pf){filter:none!important}
@@ -1804,8 +1719,8 @@ html.pf-letters .sf-char{transform:none!important;opacity:1!important}
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
   /* the test: scroll top to bottom in 7s per setup, with one effect switched off each time */
-  var SETUPS=[['everything on (1st pass)',''],['everything on (2nd pass)',''],['no ribbon','pf-ribbon'],['no button lights','pf-lights'],['no dust','pf-dust'],['no glows/grain/sheen','pf-overlays'],['no blurs/shadows','pf-filters'],['no background art','pf-art'],['no desk scene','pf-desk'],['no letter animation','pf-letters'],['lite look','lite'],['all of the above off','pf-ribbon pf-lights pf-dust pf-overlays pf-filters pf-art pf-desk pf-letters'],['everything on (last check)','']];
-  var ALL='pf-ribbon pf-lights pf-dust pf-overlays pf-filters pf-art pf-desk pf-letters lite'.split(' ');
+  var SETUPS=[['everything on (1st pass)',''],['everything on (2nd pass)',''],['no ribbon','pf-ribbon'],['no dust','pf-dust'],['no glows/grain/sheen','pf-overlays'],['no blurs/shadows','pf-filters'],['no background art','pf-art'],['no desk scene','pf-desk'],['no letter animation','pf-letters'],['lite look','lite'],['all of the above off','pf-ribbon pf-lights pf-dust pf-overlays pf-filters pf-art pf-desk pf-letters'],['everything on (last check)','']];
+  var ALL='pf-ribbon pf-dust pf-overlays pf-filters pf-art pf-desk pf-letters lite'.split(' ');
   function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
   function pass(ms){return new Promise(function(res){
     var H=document.documentElement.scrollHeight-innerHeight,t=[],l=performance.now(),s=l;
